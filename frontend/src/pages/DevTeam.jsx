@@ -483,10 +483,9 @@ export default function DevTeam() {
     setPipelineStatus('idle')
     setRunning(true)
 
+    // Use window.location.host so the Vite proxy forwards /ws/* → backend:8000
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
-    const host = window.location.hostname
-    const port = '8000'
-    const wsUrl = `${protocol}//${host}:${port}/ws/devteam`
+    const wsUrl = `${protocol}//${window.location.host}/ws/devteam`
 
     const ws = new WebSocket(wsUrl)
     wsRef.current = ws
@@ -504,7 +503,7 @@ export default function DevTeam() {
 
     ws.onerror = () => {
       setPipelineStatus('error')
-      setErrorMsg('WebSocket connection failed. Is the backend running on port 8000?')
+      setErrorMsg('WebSocket connection failed. Start the backend: PYTHONPATH=$(pwd) python3 livebench/api/server.py')
       setRunning(false)
     }
 
