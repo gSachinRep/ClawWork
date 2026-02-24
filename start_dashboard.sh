@@ -96,10 +96,9 @@ mkdir -p logs
 
 # Start Backend API
 echo -e "${BLUE}🔧 Starting Backend API...${NC}"
-cd livebench/api
-python server.py > ../../logs/api.log 2>&1 &
+# Run from repo root so multi_agent/ is on the Python path
+PYTHONPATH="$(pwd)" python livebench/api/server.py > logs/api.log 2>&1 &
 API_PID=$!
-cd ../..
 
 # Wait for API to start
 sleep 3
