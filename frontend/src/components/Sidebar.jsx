@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Home, Briefcase, Brain, Activity, Trophy, FolderOpen, Settings, X, Check, Star, Github } from 'lucide-react'
+import { Home, Briefcase, Brain, Activity, Trophy, FolderOpen, Settings, X, Check, Star, Github, Users } from 'lucide-react'
 import { useDisplayName } from '../DisplayNamesContext'
 
 const Sidebar = ({ agents, allAgents, hiddenAgents, onUpdateHiddenAgents, selectedAgent, onSelectAgent, connectionStatus }) => {
@@ -19,6 +19,7 @@ const Sidebar = ({ agents, allAgents, hiddenAgents, onUpdateHiddenAgents, select
   const isActive = (path) => location.pathname === path
 
   const navItems = [
+    { path: '/devteam', icon: Users, label: 'Dev Team', highlight: true },
     { path: '/', icon: Trophy, label: 'Leaderboard' },
     { path: '/dashboard', icon: Home, label: 'Dashboard' },
     { path: '/artifacts', icon: FolderOpen, label: 'Artifacts' },
@@ -179,8 +180,12 @@ const Sidebar = ({ agents, allAgents, hiddenAgents, onUpdateHiddenAgents, select
               to={item.path}
               className={`flex items-center space-x-3 px-4 py-3 rounded-lg transition-all ${
                 isActive(item.path)
-                  ? 'bg-primary-50 text-primary-700 font-medium'
-                  : 'text-gray-600 hover:bg-gray-50'
+                  ? item.highlight
+                    ? 'bg-cyan-50 text-cyan-700 font-medium'
+                    : 'bg-primary-50 text-primary-700 font-medium'
+                  : item.highlight
+                    ? 'text-cyan-600 hover:bg-cyan-50 font-medium'
+                    : 'text-gray-600 hover:bg-gray-50'
               }`}
             >
               <Icon className="w-5 h-5" />

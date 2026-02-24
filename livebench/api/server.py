@@ -571,6 +571,38 @@ async def get_displaying_names():
     return {}
 
 
+@app.websocket("/ws/devteam")
+async def devteam_websocket(websocket: WebSocket):
+    """
+    WebSocket endpoint for the Multi-Agent Dev Team pipeline.
+
+    The client sends:  {"type": "run", "task": "..."}
+    The server streams: pipeline_start, agent_start, agent_token,
+                        agent_complete, edge_flow, pipeline_complete
+    """
+    from multi_agent.pipeline import run_pipeline
+
+    await websocket.accept()
+    try:
+        while True:
+            data = await websocket.receive_json()
+            if data.get("type") == "run":
+                task = data.get("task", "").strip()
+                if not task:
+                    await websocket.send_json({"type": "pipeline_error", "message": "No task provided."})
+                    continue
+
+                async def emit(event: dict):
+                    try:
+                        await websocket.send_json(event)
+                    except Exception:
+                        pass
+
+                await run_pipeline(task, emit)
+    except WebSocketDisconnect:
+        pass
+
+
 @app.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket):
     """WebSocket endpoint for real-time updates"""

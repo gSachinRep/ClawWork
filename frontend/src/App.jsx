@@ -7,6 +7,7 @@ import WorkView from './pages/WorkView'
 import LearningView from './pages/LearningView'
 import Leaderboard from './pages/Leaderboard'
 import Artifacts from './pages/Artifacts'
+import DevTeam from './pages/DevTeam'
 import { useWebSocket } from './hooks/useWebSocket'
 import { fetchAgents, fetchHiddenAgents, saveHiddenAgents, fetchDisplayNames } from './api'
 import { DisplayNamesContext } from './DisplayNamesContext'
@@ -100,6 +101,7 @@ function App() {
 
         <main className="flex-1 overflow-y-auto">
           <Routes>
+            <Route path="/devteam" element={<DevTeam />} />
             <Route path="/" element={
               <Leaderboard hiddenAgents={hiddenAgents} />
             } />
