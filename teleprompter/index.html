@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Teleprompter</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Setup Screen -->
+  <div id="setup-screen" class="screen active">
+    <div class="setup-container">
+      <div class="logo">
+        <span class="logo-icon">◉</span>
+        <h1>AI Teleprompter</h1>
+        <p class="tagline">Meetings · Interviews · Training</p>
+      </div>
+
+      <div class="setup-grid">
+        <!-- Script Input -->
+        <div class="card" id="script-card">
+          <div class="card-header">
+            <span class="card-icon">📄</span>
+            <h2>Your Script</h2>
+          </div>
+          <div class="tab-bar">
+            <button class="tab active" data-tab="paste">Paste Text</button>
+            <button class="tab" data-tab="upload">Upload File</button>
+            <button class="tab" data-tab="ai">AI Generate</button>
+          </div>
+          <div class="tab-content" id="tab-paste">
+            <textarea id="script-text" placeholder="Paste your script here, or type your talking points...&#10;&#10;Tip: Use blank lines to create natural pauses."></textarea>
+          </div>
+          <div class="tab-content hidden" id="tab-upload">
+            <div class="drop-zone" id="drop-zone">
+              <span class="drop-icon">⬆</span>
+              <p>Drop a file here or click to browse</p>
+              <p class="drop-sub">Supports .txt, .md files</p>
+              <input type="file" id="file-input" accept=".txt,.md" hidden />
+            </div>
+          </div>
+          <div class="tab-content hidden" id="tab-ai">
+            <div class="ai-panel">
+              <label>Session Type</label>
+              <div class="session-type-grid">
+                <button class="session-btn active" data-type="meeting">🤝 Meeting</button>
+                <button class="session-btn" data-type="interview">💼 Interview</button>
+                <button class="session-btn" data-type="training">🎓 Training</button>
+                <button class="session-btn" data-type="presentation">📊 Presentation</button>
+              </div>
+              <label>Topic / Context</label>
+              <textarea id="ai-topic" placeholder="e.g. Q3 sales review with the leadership team, focusing on APAC growth..."></textarea>
+              <label>Your API Key <span class="hint">(stored in browser only)</span></label>
+              <input type="password" id="api-key-input" placeholder="sk-ant-..." />
+              <button class="btn-primary" id="generate-btn">
+                <span>✨ Generate Script</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Settings -->
+        <div class="card" id="settings-card">
+          <div class="card-header">
+            <span class="card-icon">⚙</span>
+            <h2>Display Settings</h2>
+          </div>
+
+          <div class="setting-group">
+            <label>Font Size <span class="val" id="font-size-val">48px</span></label>
+            <input type="range" id="font-size" min="24" max="96" value="48" />
+          </div>
+
+          <div class="setting-group">
+            <label>Scroll Speed <span class="val" id="scroll-speed-val">Medium</span></label>
+            <input type="range" id="scroll-speed" min="1" max="10" value="5" />
+          </div>
+
+          <div class="setting-group">
+            <label>Line Width <span class="val" id="line-width-val">70%</span></label>
+            <input type="range" id="line-width" min="40" max="100" value="70" />
+          </div>
+
+          <div class="setting-group">
+            <label>Text Color</label>
+            <div class="color-swatches">
+              <button class="swatch active" data-color="#FFFFFF" style="background:#fff" title="White"></button>
+              <button class="swatch" data-color="#FFE066" style="background:#FFE066" title="Amber"></button>
+              <button class="swatch" data-color="#6EFFC4" style="background:#6EFFC4" title="Green"></button>
+              <button class="swatch" data-color="#7EC8FF" style="background:#7EC8FF" title="Blue"></button>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label>Background</label>
+            <div class="color-swatches">
+              <button class="bg-swatch active" data-bg="#0a0a0a" style="background:#0a0a0a;border:2px solid #666" title="Black"></button>
+              <button class="bg-swatch" data-bg="#0d1a2e" style="background:#0d1a2e" title="Navy"></button>
+              <button class="bg-swatch" data-bg="#1a0a00" style="background:#1a0a00" title="Dark Brown"></button>
+              <button class="bg-swatch" data-bg="#0a1a0a" style="background:#0a1a0a" title="Dark Green"></button>
+            </div>
+          </div>
+
+          <div class="toggle-group">
+            <label class="toggle-label">
+              <span>Mirror Mode</span>
+              <div class="toggle" id="mirror-toggle">
+                <input type="checkbox" id="mirror-mode" />
+                <span class="slider"></span>
+              </div>
+            </label>
+            <label class="toggle-label">
+              <span>Voice Auto-Scroll</span>
+              <div class="toggle" id="voice-toggle">
+                <input type="checkbox" id="voice-mode" checked />
+                <span class="slider"></span>
+              </div>
+            </label>
+            <label class="toggle-label">
+              <span>Highlight Current Line</span>
+              <div class="toggle" id="highlight-toggle">
+                <input type="checkbox" id="highlight-mode" checked />
+                <span class="slider"></span>
+              </div>
+            </label>
+          </div>
+
+          <button class="btn-primary btn-launch" id="launch-btn">
+            ▶ Launch Teleprompter
+          </button>
+        </div>
+      </div>
+
+      <!-- AI Chat Panel -->
+      <div class="card ai-chat-card" id="ai-chat-card">
+        <div class="card-header">
+          <span class="card-icon">🤖</span>
+          <h2>AI Coach</h2>
+          <span class="badge">Ask anything about your session</span>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+          <div class="chat-msg assistant">
+            <span class="msg-avatar">✨</span>
+            <div class="msg-bubble">Hi! I'm your AI coach. Paste your script or tell me what kind of session you're preparing for — I'll help you refine your talking points, anticipate tough questions, or generate a full script.</div>
+          </div>
+        </div>
+        <div class="chat-input-bar">
+          <input type="text" id="chat-input" placeholder="Ask me to improve your script, prepare for Q&A, suggest transitions..." />
+          <button id="chat-send" class="btn-send">↑</button>
+        </div>
+        <div class="api-key-bar" id="api-key-bar">
+          <span>🔑</span>
+          <input type="password" id="chat-api-key" placeholder="Enter Anthropic API key to enable AI features" />
+          <button id="save-key-btn" class="btn-small">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Teleprompter Screen -->
+  <div id="prompter-screen" class="screen hidden">
+    <div class="prompter-controls" id="prompter-controls">
+      <div class="controls-left">
+        <button class="ctrl-btn" id="back-btn" title="Back to setup">← Back</button>
+        <button class="ctrl-btn" id="play-pause-btn" title="Play/Pause (Space)">⏸ Pause</button>
+        <button class="ctrl-btn" id="restart-btn" title="Restart">↺ Restart</button>
+      </div>
+      <div class="controls-center">
+        <div class="voice-indicator" id="voice-indicator">
+          <span class="voice-dot"></span>
+          <span id="voice-status-text">Listening...</span>
+        </div>
+      </div>
+      <div class="controls-right">
+        <button class="ctrl-btn" id="font-minus" title="Decrease font">A-</button>
+        <button class="ctrl-btn" id="font-plus" title="Increase font">A+</button>
+        <button class="ctrl-btn" id="speed-down" title="Slower">🐢</button>
+        <button class="ctrl-btn" id="speed-up" title="Faster">🐇</button>
+        <button class="ctrl-btn" id="fullscreen-btn" title="Fullscreen">⛶</button>
+        <button class="ctrl-btn" id="hide-controls-btn" title="Hide controls (H)">Hide</button>
+      </div>
+    </div>
+
+    <div class="prompter-wrapper" id="prompter-wrapper">
+      <div class="prompter-scroll-area" id="prompter-scroll-area">
+        <div class="prompter-text" id="prompter-text"></div>
+      </div>
+      <div class="fade-top"></div>
+      <div class="fade-bottom"></div>
+      <div class="focus-line" id="focus-line"></div>
+    </div>
+
+    <div class="prompter-bottom-bar" id="prompter-bottom-bar">
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="bottom-info">
+        <span id="word-count-display"></span>
+        <span id="time-display"></span>
+        <span id="current-heard" class="heard-words"></span>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
